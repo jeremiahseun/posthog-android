@@ -12,5 +12,5 @@ public open class PostHogRemoteConfigResponse(
     public val surveys: Any? = false,
     // Indicates if the team has any flags enabled (if not we don't need to load them)
     public val hasFeatureFlags: Boolean? = false,
-    public val capturePerformance: Boolean? = null,
+    public val capturePerformance: Any? = null,
 )

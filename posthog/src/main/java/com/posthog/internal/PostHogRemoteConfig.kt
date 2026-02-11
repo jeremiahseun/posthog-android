@@ -273,11 +273,18 @@ public class PostHogRemoteConfig(
         config.cachePreferences?.remove(CAPTURE_PERFORMANCE)
     }
 
-    private fun processCapturePerformance(capturePerformance: Boolean?) {
-        this.capturePerformance = capturePerformance
+    private fun processCapturePerformance(capturePerformance: Any?) {
+        var capturePerformanceEnabled: Boolean? = null
+        if (capturePerformance is Boolean) {
+            capturePerformanceEnabled = capturePerformance
+        } else if (capturePerformance is Map<*, *>) {
+            capturePerformanceEnabled = capturePerformance["network_timing"] as? Boolean
+        }
 
-        if (capturePerformance != null) {
-            config.cachePreferences?.setValue(CAPTURE_PERFORMANCE, capturePerformance)
+        this.capturePerformance = capturePerformanceEnabled
+
+        if (capturePerformanceEnabled != null) {
+            config.cachePreferences?.setValue(CAPTURE_PERFORMANCE, capturePerformanceEnabled)
         } else {
             config.cachePreferences?.remove(CAPTURE_PERFORMANCE)
         }
