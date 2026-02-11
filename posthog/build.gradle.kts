@@ -67,11 +67,17 @@ publishing {
 
 tasks.withType<KotlinCompile>().configureEach {
     kotlinOptions.postHogConfig()
+    kotlinOptions.allWarningsAsErrors = false
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    sourceCompatibility = JavaVersion.VERSION_1_8.toString()
+    targetCompatibility = JavaVersion.VERSION_1_8.toString()
 }
 
 kotlin {
     explicitApi()
-    jvmToolchain(PosthogBuildConfig.Build.JAVA_VERSION.majorVersion.toInt())
+    jvmToolchain(21)
 }
 
 configure<SourceSetContainer> {

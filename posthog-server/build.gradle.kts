@@ -71,7 +71,7 @@ tasks.withType<KotlinCompile>().configureEach {
 
 kotlin {
     explicitApi()
-    jvmToolchain(PosthogBuildConfig.Build.JAVA_VERSION.majorVersion.toInt())
+    jvmToolchain(21)
 }
 
 configure<SourceSetContainer> {

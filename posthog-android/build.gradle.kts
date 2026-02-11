@@ -80,7 +80,7 @@ android {
 }
 
 kotlin {
-    val javaVersion = JavaLanguageVersion.of(PosthogBuildConfig.Build.JAVA_VERSION.majorVersion).asInt()
+    val javaVersion = JavaLanguageVersion.of(21).asInt()
     jvmToolchain(javaVersion)
 }
 

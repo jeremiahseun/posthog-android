@@ -37,6 +37,7 @@ public interface PostHogPreferences {
         internal const val FEATURE_FLAG_REQUEST_ID = "feature_flag_request_id"
         internal const val FEATURE_FLAG_EVALUATED_AT = "feature_flag_evaluated_at"
         internal const val SESSION_REPLAY = "sessionReplay"
+        internal const val CAPTURE_PERFORMANCE = "capturePerformance"
         internal const val SURVEYS = "surveys"
         internal const val PERSON_PROPERTIES_FOR_FLAGS = "personPropertiesForFlags"
         internal const val GROUP_PROPERTIES_FOR_FLAGS = "groupPropertiesForFlags"
@@ -56,6 +57,7 @@ public interface PostHogPreferences {
                 FEATURE_FLAGS,
                 FEATURE_FLAGS_PAYLOAD,
                 SESSION_REPLAY,
+                CAPTURE_PERFORMANCE,
                 SURVEYS,
                 SURVEY_SEEN,
                 VERSION,
