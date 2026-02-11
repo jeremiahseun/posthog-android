@@ -1254,6 +1254,22 @@ public class PostHog private constructor(
         return sessionReplayHandler?.isActive() == true && isSessionActive()
     }
 
+    override fun isSessionReplayConsoleLogActive(): Boolean {
+        if (!isSessionReplayActive()) {
+            return false
+        }
+
+        return remoteConfig?.isSessionReplayConsoleLogActive() != false
+    }
+
+    override fun isSessionReplayNetworkActive(): Boolean {
+        if (!isSessionReplayActive()) {
+            return false
+        }
+
+        return remoteConfig?.isCapturePerformanceActive() != false
+    }
+
     override fun startSessionReplay(resumeCurrent: Boolean) {
         if (!isEnabled()) {
             return
@@ -1540,6 +1556,14 @@ public class PostHog private constructor(
 
         override fun isSessionReplayActive(): Boolean {
             return shared.isSessionReplayActive()
+        }
+
+        override fun isSessionReplayConsoleLogActive(): Boolean {
+            return shared.isSessionReplayConsoleLogActive()
+        }
+
+        override fun isSessionReplayNetworkActive(): Boolean {
+            return shared.isSessionReplayNetworkActive()
         }
 
         override fun startSessionReplay(resumeCurrent: Boolean) {

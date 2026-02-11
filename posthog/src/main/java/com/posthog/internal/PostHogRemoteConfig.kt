@@ -4,6 +4,7 @@ import com.posthog.FeatureFlagResult
 import com.posthog.PostHogConfig
 import com.posthog.PostHogInternal
 import com.posthog.PostHogOnFeatureFlags
+import com.posthog.internal.PostHogPreferences.Companion.CAPTURE_PERFORMANCE
 import com.posthog.internal.PostHogPreferences.Companion.FEATURE_FLAGS
 import com.posthog.internal.PostHogPreferences.Companion.FEATURE_FLAGS_PAYLOAD
 import com.posthog.internal.PostHogPreferences.Companion.FEATURE_FLAG_EVALUATED_AT
@@ -77,6 +78,12 @@ public class PostHogRemoteConfig(
     @Volatile
     private var hasSurveys = false
 
+    @Volatile
+    private var consoleLogRecordingEnabled: Boolean? = null
+
+    @Volatile
+    private var capturePerformance: Boolean? = null
+
     /**
      * Optional callback invoked after remote config finishes loading and surveys have been processed.
      * Use this to notify listeners that cached surveys may have changed.
@@ -86,6 +93,7 @@ public class PostHogRemoteConfig(
 
     init {
         preloadSessionReplayFlag()
+        preloadCapturePerformance()
         preloadSurveys()
         loadCachedPropertiesForFlags()
     }
@@ -179,6 +187,7 @@ public class PostHogRemoteConfig(
                 response?.let {
                     synchronized(remoteConfigLock) {
                         processSessionRecordingConfig(it.sessionRecording)
+                        processCapturePerformance(it.capturePerformance)
                         processSurveys(it.surveys)
 
                         val hasFlags = it.hasFeatureFlags ?: false
@@ -255,7 +264,23 @@ public class PostHogRemoteConfig(
 
     private fun clearSessionRecording() {
         sessionReplayFlagActive = false
+        consoleLogRecordingEnabled = null
         config.cachePreferences?.remove(SESSION_REPLAY)
+    }
+
+    private fun clearCapturePerformance() {
+        capturePerformance = null
+        config.cachePreferences?.remove(CAPTURE_PERFORMANCE)
+    }
+
+    private fun processCapturePerformance(capturePerformance: Boolean?) {
+        this.capturePerformance = capturePerformance
+
+        if (capturePerformance != null) {
+            config.cachePreferences?.setValue(CAPTURE_PERFORMANCE, capturePerformance)
+        } else {
+            config.cachePreferences?.remove(CAPTURE_PERFORMANCE)
+        }
     }
 
     private fun processSurveys(surveys: Any?) {
@@ -307,6 +332,8 @@ public class PostHogRemoteConfig(
                 // if sessionRecording is a Boolean, its always disabled
                 // so we don't enable sessionReplayFlagActive here
                 sessionReplayFlagActive = sessionRecording
+                // if disabled, disable console log recording as well
+                consoleLogRecordingEnabled = false
 
                 if (!sessionRecording) {
                     config.cachePreferences?.remove(SESSION_REPLAY)
@@ -325,10 +352,11 @@ public class PostHogRemoteConfig(
                         ?: config.snapshotEndpoint
 
                     sessionReplayFlagActive = isRecordingActive(this.featureFlags ?: mapOf(), it)
+                    consoleLogRecordingEnabled = it["consoleLogRecordingEnabled"] as? Boolean
+
                     config.cachePreferences?.setValue(SESSION_REPLAY, it)
 
                     // TODO:
-                    // consoleLogRecordingEnabled -> Boolean or null
                     // networkPayloadCapture -> Boolean or null, can also be networkPayloadCapture={recordBody=true, recordHeaders=true}
                     // sampleRate, etc
                 }
@@ -537,10 +565,19 @@ public class PostHogRemoteConfig(
 
                 if (sessionRecording != null) {
                     sessionReplayFlagActive = isRecordingActive(flags ?: mapOf(), sessionRecording)
+                    consoleLogRecordingEnabled = sessionRecording["consoleLogRecordingEnabled"] as? Boolean
 
                     config.snapshotEndpoint = sessionRecording["endpoint"] as? String
                         ?: config.snapshotEndpoint
                 }
+            }
+        }
+    }
+
+    private fun preloadCapturePerformance() {
+        synchronized(remoteConfigLock) {
+            config.cachePreferences?.let { preferences ->
+                capturePerformance = preferences.getValue(CAPTURE_PERFORMANCE) as? Boolean
             }
         }
     }
@@ -711,6 +748,10 @@ public class PostHogRemoteConfig(
 
     public fun isSessionReplayFlagActive(): Boolean = sessionReplayFlagActive
 
+    public fun isSessionReplayConsoleLogActive(): Boolean? = consoleLogRecordingEnabled
+
+    public fun isCapturePerformanceActive(): Boolean? = capturePerformance
+
     override fun getRequestId(
         distinctId: String?,
         groups: Map<String, String>?,
@@ -866,6 +907,7 @@ public class PostHogRemoteConfig(
     override fun clear() {
         synchronized(featureFlagsLock) {
             sessionReplayFlagActive = false
+            consoleLogRecordingEnabled = null
             isFeatureFlagsLoaded = false
 
             clearFlags()
@@ -873,6 +915,7 @@ public class PostHogRemoteConfig(
 
         synchronized(remoteConfigLock) {
             clearSurveys()
+            clearCapturePerformance()
         }
 
         // Clear person and group properties for flags

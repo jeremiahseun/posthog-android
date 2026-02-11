@@ -170,6 +170,14 @@ public class PostHogFake : PostHogInterface {
         return false
     }
 
+    override fun isSessionReplayConsoleLogActive(): Boolean {
+        return false
+    }
+
+    override fun isSessionReplayNetworkActive(): Boolean {
+        return false
+    }
+
     override fun startSessionReplay(resumeCurrent: Boolean) {
     }
 

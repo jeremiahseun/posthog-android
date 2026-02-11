@@ -181,6 +181,18 @@ public interface PostHogInterface : PostHogCoreInterface {
     public fun isSessionReplayActive(): Boolean
 
     /**
+     * Returns if Session Replay Console Log is Active
+     * Android only.
+     */
+    public fun isSessionReplayConsoleLogActive(): Boolean
+
+    /**
+     * Returns if Session Replay Network is Active
+     * Android only.
+     */
+    public fun isSessionReplayNetworkActive(): Boolean
+
+    /**
      * Starts session replay.
      * This method will be NoOp if session replay is disabled in your project settings
      *

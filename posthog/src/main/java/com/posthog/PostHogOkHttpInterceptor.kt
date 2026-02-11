@@ -13,8 +13,8 @@ public class PostHogOkHttpInterceptor(
     @JvmOverloads
     public constructor(captureNetworkTelemetry: Boolean = true) : this(captureNetworkTelemetry, null)
 
-    private val isSessionReplayActive: Boolean
-        get() = postHog?.isSessionReplayActive() ?: PostHog.isSessionReplayActive()
+    private val isSessionReplayNetworkActive: Boolean
+        get() = postHog?.isSessionReplayNetworkActive() ?: PostHog.isSessionReplayNetworkActive()
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val originalRequest = chain.request()
@@ -35,7 +35,7 @@ public class PostHogOkHttpInterceptor(
         response: Response,
     ) {
         // do not capture network logs if session replay is disabled
-        if (!captureNetworkTelemetry || !isSessionReplayActive) {
+        if (!captureNetworkTelemetry || !isSessionReplayNetworkActive) {
             return
         }
         val url = request.url.toString()
