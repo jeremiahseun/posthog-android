@@ -21,6 +21,7 @@ package com.posthog.surveys
  * @property thankYouMessageDescription Optional description text for the thank you message
  * @property thankYouMessageDescriptionContentType Optional content type for the thank you message description
  * @property thankYouMessageCloseButtonText Optional custom text for the thank you message close button
+ * @property surveyPopupDelaySeconds Optional delay in seconds before the survey popup is shown
  */
 public data class PostHogDisplaySurveyAppearance(
     val fontFamily: String? = null,
@@ -41,6 +42,7 @@ public data class PostHogDisplaySurveyAppearance(
     val thankYouMessageDescription: String? = null,
     val thankYouMessageDescriptionContentType: PostHogDisplaySurveyTextContentType? = null,
     val thankYouMessageCloseButtonText: String? = null,
+    val surveyPopupDelaySeconds: Double? = null,
 ) {
     internal companion object {
         /**
@@ -76,6 +78,7 @@ public data class PostHogDisplaySurveyAppearance(
                 thankYouMessageDescription = appearance.thankYouMessageDescription,
                 thankYouMessageDescriptionContentType = thankYouContentType,
                 thankYouMessageCloseButtonText = appearance.thankYouMessageCloseButtonText,
+                surveyPopupDelaySeconds = appearance.surveyPopupDelaySeconds,
             )
         }
     }
